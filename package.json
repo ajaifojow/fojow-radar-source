@@ -1,0 +1,41 @@
+{
+  "name": "fojow-radar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "fojow. radar : veille créative internationale quotidienne (influence, social media), Cloudflare Workers + D1.",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.7",
+    "wrangler": "^4.171.1"
+  },
+  "cloudflare": {
+    "bindings": {
+      "ANTHROPIC_API_KEY": {
+        "description": "Clé API Anthropic (commence par **sk-ant-**). À créer sur [console.anthropic.com](https://console.anthropic.com), rubrique API Keys."
+      },
+      "ADMIN_EMAILS": {
+        "description": "Adresses des administrateurs du radar, séparées par des virgules. Exemple : **ajai@fojow.fr,jessy@fojow.fr**"
+      },
+      "DB": {
+        "description": "Base de données du radar (créée automatiquement)."
+      },
+      "QUEUE": {
+        "description": "File d'attente des collectes (créée automatiquement)."
+      }
+    }
+  }
+}
