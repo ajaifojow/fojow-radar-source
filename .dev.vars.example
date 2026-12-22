@@ -1,0 +1,4 @@
+# Secrets demandés lors du déploiement (bouton « Deploy to Cloudflare »).
+# Ne mettre ici QUE des réglages de production. Pour le développement local, voir le README.
+ANTHROPIC_API_KEY=sk-ant-...
+ADMIN_EMAILS=ajai@fojow.fr,jessy@fojow.fr
