@@ -1,11 +1,13 @@
 # fojow. radar : configuration Cloudflare
-# Worker indépendant du hub. URL par défaut : https://radar.<sous-domaine>.workers.dev
-name = "radar"
+# Worker indépendant du hub. URL : https://fojow-radar-source.<sous-domaine>.workers.dev
+name = "fojow-radar-source"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 # Garder les variables ajoutées dans le tableau de bord Cloudflare (TEAM_DOMAIN, POLICY_AUD) à chaque déploiement.
 keep_vars = true
+# Pas d'URL de prévisualisation publique : tout passe par l'adresse protégée par Cloudflare Access.
+preview_urls = false
 
 # Interface (index.html, admin.html) servie par le Worker, APRÈS contrôle d'accès.
 [assets]
@@ -13,11 +15,11 @@ directory = "./public"
 binding = "ASSETS"
 run_worker_first = true
 
-# Base de données. Pas d'identifiant ici : le bouton « Deploy to Cloudflare » (ou wrangler deploy)
-# crée la base et écrit son identifiant. Les migrations s'appliquent à chaque déploiement (npm run deploy).
+# Base de données (créée le 22/12/2026). Les migrations s'appliquent à chaque déploiement (npm run deploy).
 [[d1_databases]]
 binding = "DB"
 database_name = "fojow-radar"
+database_id = "07b895a5-6732-4a51-b7aa-a2f8ac54362e"
 migrations_dir = "migrations"
 
 # File d'attente : une collecte = un message. Permet le déclenchement manuel depuis l'admin.
@@ -36,7 +38,7 @@ max_retries = 1
 # 05:30 UTC = 6h30 / 7h30 Paris : rattrapage, seulement si l'édition du jour manque.
 # Dimanche 03:00 UTC : contrôle des liens sources de l'archive.
 [triggers]
-crons = ["0 4 * * *", "30 5 * * *", "0 3 * * 0"]
+crons = ["0 4 * * *", "30 5 * * *", "0 3 * * SUN"]
 
 [observability]
 enabled = true
@@ -48,10 +50,10 @@ MODEL_TRIAGE = "claude-haiku-5-5"
 MODEL_WRITE = "claude-sonnet-5-5"
 # Prix en USD par million de tokens (in, out, écriture cache, lecture cache). À tenir à jour.
 PRICES = '{"claude-haiku-5-5":{"in":0.10,"out":0.50,"cw":0.125,"cr":0.01},"claude-sonnet-5-5":{"in":2,"out":10,"cw":2.5,"cr":0.10}}'
-MONTHLY_BUDGET_USD = "15"
+MONTHLY_BUDGET_USD = "10"
 FRESH_HOURS = "72"
 MAX_TRIAGE_ITEMS = "60"
-MAX_WRITE_ITEMS = "25"
+MAX_WRITE_ITEMS = "15"
 MIN_SCORE = "3.3"
 MAX_DAY_ITEMS = "25"
 # Authentification : "access" (Cloudflare Access, recommandé), "shared-jwt" (cookie du hub) ou "dev" (local uniquement).

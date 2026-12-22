@@ -40,7 +40,7 @@ npx wrangler secret put ADMIN_EMAILS        # ex. ajai@fojow.fr,jessy@fojow.fr
 npm run deploy                              # crée la base si besoin, applique les migrations, déploie
 ```
 
-Dans les deux cas, l'application répond sur `https://radar.<sous-domaine>.workers.dev`. Tant que la section 4 n'est pas faite, elle renvoie « Accès réservé » : c'est voulu.
+Dans les deux cas, l'application répond sur `https://fojow-radar-source.<sous-domaine>.workers.dev`. Tant que la section 4 n'est pas faite, elle renvoie « Accès réservé » : c'est voulu.
 
 Premier test : ouvrir `/admin`, cliquer **lancer une collecte**, attendre deux ou trois minutes, recharger. Le journal montre chaque étape (articles vus, préfiltrés, triés, publiés) et le coût.
 
@@ -52,7 +52,7 @@ Pour ne pas charger les 22 campagnes de démonstration, supprimer `migrations/00
 |---|---|---|
 | `0 4 * * *` | 5h en hiver, 6h en été | Collecte et publication de l'édition |
 | `30 5 * * *` | 6h30 / 7h30 | Rattrapage, uniquement si l'édition du jour manque |
-| `0 3 * * 0` | dimanche nuit | Contrôle des liens sources de l'archive (150 par semaine) |
+| `0 3 * * SUN` | dimanche nuit | Contrôle des liens sources de l'archive (150 par semaine) |
 
 Si une collecte échoue, la plateforme reste consultable : l'interface affiche la dernière édition avec un bandeau. Aucune intervention humaine quotidienne n'est nécessaire.
 
@@ -60,7 +60,7 @@ Si une collecte échoue, la plateforme reste consultable : l'interface affiche l
 
 Je n'ai pas eu accès au code ni à la configuration du hub. Trois cas, selon ce que Jessy utilise aujourd'hui :
 
-**A. Cloudflare Access (recommandé).** Dans Cloudflare : *Workers & Pages* > Worker `radar` > *Settings* > *Domains & Routes* > ligne `workers.dev` > **Enable Cloudflare Access**. Choisir une règle (par exemple les e-mails se terminant par `@fojow.fr`). La fenêtre affiche deux valeurs à ajouter dans *Settings* > *Variables and Secrets* :
+**A. Cloudflare Access (recommandé).** Dans Cloudflare : *Workers & Pages* > Worker `fojow-radar-source` > *Settings* > *Domains & Routes* > ligne `workers.dev` > **Enable Cloudflare Access**. Choisir une règle (par exemple les e-mails se terminant par `@fojow.fr`). La fenêtre affiche deux valeurs à ajouter dans *Settings* > *Variables and Secrets* :
 - `TEAM_DOMAIN` (de la forme `https://xxx.cloudflareaccess.com`)
 - `POLICY_AUD` (longue suite de chiffres et de lettres)
 
@@ -82,10 +82,10 @@ et renseigner `HUB_COOKIE_NAME`. C'est la seule option qui demande une petite mo
 |---|---|
 | Cloudflare Workers Paid (inclut D1, Cron, Queues aux volumes du radar) | 5 $ |
 | Claude, tri des titres (Haiku 5.5), 60 articles max par jour | moins de 0,10 $ |
-| Claude, rédaction des fiches (Sonnet 5.5), 25 fiches max par jour | 4 à 5 $ |
-| **Total** | **environ 10 $ par mois** |
+| Claude, rédaction des fiches (Sonnet 5.5), 15 fiches max par jour | 2,5 à 3 $ |
+| **Total** | **environ 8 $ par mois** |
 
-Garde-fou : `MONTHLY_BUDGET_USD = 15`. Au-delà, l'IA s'arrête jusqu'au mois suivant et le radar continue d'afficher l'archive. Pour diviser le coût IA par environ 20, passer `MODEL_WRITE = "claude-haiku-5-5"` (fiches un peu moins fines). Détail du calcul dans `docs/ARCHITECTURE.md`.
+Garde-fou : `MONTHLY_BUDGET_USD = 10`. Au-delà, l'IA s'arrête jusqu'au mois suivant et le radar continue d'afficher l'archive. Pour diviser le coût IA par environ 20, passer `MODEL_WRITE = "claude-haiku-5-5"` (fiches un peu moins fines). Détail du calcul dans `docs/ARCHITECTURE.md`.
 
 ## 6. Développement local et tests
 
