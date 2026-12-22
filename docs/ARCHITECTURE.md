@@ -8,7 +8,7 @@
                        Queue « fojow-radar-runs » (1 message = 1 collecte)
                              │
                              ▼
- ┌──────────────────────── Worker « radar » ────────────────────────┐
+ ┌─────────────────── Worker « fojow-radar-source » ───────────────────┐
  │ 1. Collecte RSS        ~30 flux, 6 en parallèle, ETag/Last-Modified │  gratuit
  │ 2. Nouveaux seulement  URL canonique déjà vue ? on ignore            │  gratuit
  │ 3. Fraîcheur           article de plus de 72 h ? on ignore           │  gratuit

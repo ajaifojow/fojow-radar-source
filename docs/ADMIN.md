@@ -1,6 +1,6 @@
 # Administration et maintenance
 
-Interface : `https://radar.<sous-domaine>.workers.dev/admin` (réservée aux adresses de `ADMIN_EMAILS`).
+Interface : `https://fojow-radar-source.<sous-domaine>.workers.dev/admin` (réservée aux adresses de `ADMIN_EMAILS`).
 
 ## Ce que montre l'admin
 
@@ -41,10 +41,10 @@ Interface : `https://radar.<sous-domaine>.workers.dev/admin` (réservée aux adr
 ## Maintenance
 
 **Changer de clé API ou la liste des administrateurs**
-Cloudflare > Workers & Pages > `radar` > Settings > Variables and Secrets : modifier `ANTHROPIC_API_KEY` ou `ADMIN_EMAILS`. Ou en ligne de commande : `npx wrangler secret put ANTHROPIC_API_KEY`.
+Cloudflare > Workers & Pages > `fojow-radar-source` > Settings > Variables and Secrets : modifier `ANTHROPIC_API_KEY` ou `ADMIN_EMAILS`. Ou en ligne de commande : `npx wrangler secret put ANTHROPIC_API_KEY`.
 
 **Passer à une mise à jour hebdomadaire**
-Dans `wrangler.toml`, remplacer `"0 4 * * *"` par `"0 4 * * 1"` (le lundi), puis `FRESH_HOURS = "168"`, `MAX_TRIAGE_ITEMS = "150"` et `MAX_WRITE_ITEMS = "40"`. Le coût IA baisse nettement (une seule collecte par semaine).
+Dans `wrangler.toml`, remplacer `"0 4 * * *"` par `"0 4 * * MON"` (le lundi ; Cloudflare compte les jours de 1 = dimanche à 7 = samedi, d'où les noms en anglais), puis `FRESH_HOURS = "168"`, `MAX_TRIAGE_ITEMS = "150"` et `MAX_WRITE_ITEMS = "30"`. Le coût IA baisse nettement (une seule collecte par semaine).
 
 **Sauvegarder la base**
 D1 garde un historique restaurable (Time Travel) ; consulter la documentation Cloudflare pour la durée de rétention de votre offre. Export manuel :
