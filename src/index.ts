@@ -41,7 +41,7 @@ export default {
   },
 
   async scheduled(event: ScheduledController, env: Env): Promise<void> {
-    if (event.cron === "0 3 * * 0") await env.QUEUE.send({ task: "linkcheck" });
+    if (event.cron === "0 3 * * SUN") await env.QUEUE.send({ task: "linkcheck" });
     else await env.QUEUE.send({ task: "collect", trigger: event.cron === "30 5 * * *" ? "retry" : "cron" });
   },
 
