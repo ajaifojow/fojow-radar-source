@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fojow. radar · admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--panel:#131313;--line:#262626;--ink:#f4f4ef;--mute:#9b9b94;--lime:#ccff33;--red:#ff6b6b;--amber:#ffd66b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:"Inter Tight",Inter,system-ui,sans-serif;text-transform:lowercase;letter-spacing:-.02em;margin:0;line-height:1.05}
+a{color:inherit}button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;height:68px}
+.logo{font-family:"Inter Tight",Inter,sans-serif;font-weight:800;font-size:22px;text-decoration:none}
+.logo i{color:var(--lime);font-style:normal}.logo span{color:var(--mute);font-weight:500}
+.sp{flex:1}
+.go{background:var(--lime);color:#0a0a0a;border:0;border-radius:999px;height:44px;padding:0 20px;font-weight:600;cursor:pointer}
+.gh{background:transparent;border:1px solid var(--line);border-radius:999px;height:38px;padding:0 14px;cursor:pointer}
+.gh:hover{border-color:var(--mute)}
+section{padding:28px 0;border-bottom:1px solid var(--line)}
+section h2{font-size:28px;margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:30px;font-weight:700}
+.kpi span{color:var(--mute);font-size:13px}
+.bar{height:8px;background:#222;border-radius:8px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--lime)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid #1c1c1c;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;background:#222;white-space:nowrap}
+.ok{background:#20300a;color:var(--lime)}.err{background:#3a1414;color:var(--red)}.warn{background:#352a0a;color:var(--amber)}
+.sw{all:unset;cursor:pointer;width:42px;height:24px;border-radius:999px;background:#333;position:relative;display:inline-block}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#888;transition:all .15s}
+.sw[aria-checked=true]{background:#3c5210}.sw[aria-checked=true]::after{left:21px;background:var(--lime)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+input,select{background:var(--panel);border:1px solid var(--line);border-radius:10px;height:42px;padding:0 10px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#0a0a0a;border-radius:999px;padding:10px 18px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/">fojow<i>.</i> <span>radar<i>.</i> admin</span></a><span class="sp"></span><a class="gh" href="/" style="display:inline-flex;align-items:center;text-decoration:none">retour au radar</a><button class="go" id="run">lancer une collecte</button></div></header>
+<main class="wrap">
+  <section><h2>coûts du mois</h2><p class="sub">Dépenses d'API Claude depuis le 1er du mois. Au-delà du budget, la collecte continue mais l'IA s'arrête jusqu'au mois suivant.</p><div class="kpis" id="kpis"></div><div class="scroll" style="margin-top:16px"><table id="costT"></table></div></section>
+  <section><h2>journal des exécutions</h2><p class="sub">Une ligne par collecte. Chaque étape réduit le volume avant l'IA : vus, nouveaux, préfiltrés, triés par l'IA, rédigés, publiés.</p><div class="scroll"><table id="runsT"></table></div></section>
+  <section><h2>sources</h2><p class="sub">Tester un flux ne consomme aucun token. Avant d'activer une source, vérifier aussi ses conditions d'utilisation.</p><div class="scroll"><table id="srcT"></table></div>
+    <form id="addF"><label>nom<input name="name" required></label><label>URL du flux (https)<input name="feed_url" type="url" required placeholder="https://…/feed/"></label><label>région<select name="region" id="regSel"></select></label><label>langue<input name="lang" value="en" maxlength="5"></label><label>poids (0,5 à 1,5)<input name="weight" type="number" step="0.1" min="0.5" max="1.5" value="1"></label><button class="go" type="submit">ajouter (inactive)</button></form></section>
+  <section><h2>contenus publiés</h2><p class="sub">Masquer une fiche la retire du radar sans la supprimer. Le score est interne et n'est jamais montré aux collaborateurs.</p><input id="iq" placeholder="rechercher une fiche…" style="width:100%;max-width:420px;margin-bottom:12px"><div class="scroll"><table id="itT"></table></div></section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api=async(p,o={})=>{const r=await fetch(p,{...o,headers:{"x-radar":"1","content-type":"application/json"}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j};
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)};
+const dt=s=>s?new Date(s).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"}):"";
+const usd=n=>(Number(n)||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" $";
+const num=n=>(Number(n)||0).toLocaleString("fr-FR");
+const REG=["France","Europe","Amérique du Nord","Amérique latine","Afrique","Moyen-Orient","Inde","Asie du Sud-Est","Chine","Corée du Sud","Japon","Océanie","Monde"];
+$("#regSel").innerHTML=REG.map(r=>`<option>${r}</option>`).join("");
+const stTag=s=>`<span class="tag ${s==="ok"?"ok":s==="running"||s==="partial"||s==="skipped"?"warn":"err"}">${esc(s)}</span>`;
+async function load(){let d;try{d=await api("/api/admin/overview")}catch(e){toast("chargement impossible : "+e.message);return}
+ const c=d.costs,pct=Math.min(100,c.month/c.budget*100);
+ $("#kpis").innerHTML=`<div class="kpi"><b>${usd(c.month)}</b><span>dépensé ce mois sur ${usd(c.budget)}</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+ <div class="kpi"><b>${num(d.counts?.total)}</b><span>inspirations archivées</span></div>
+ <div class="kpi"><b>${num(d.counts?.broken)}</b><span>liens sources cassés</span></div>
+ <div class="kpi"><b>${d.sources.filter(s=>s.active).length}</b><span>sources actives sur ${d.sources.length}</span></div>`;
+ $("#costT").innerHTML=`<tr><th>étape</th><th>modèle</th><th>appels</th><th>tokens entrée</th><th>tokens sortie</th><th>lus en cache</th><th>coût</th></tr>`+(c.byStage.map(r=>`<tr><td>${esc(r.stage)}</td><td>${esc(r.model)}</td><td class="n">${num(r.calls)}</td><td class="n">${num(r.input)}</td><td class="n">${num(r.output)}</td><td class="n">${num(r.cache_read)}</td><td class="n">${usd(r.cost)}</td></tr>`).join("")||`<tr><td colspan="7" class="muted">Aucun appel ce mois-ci.</td></tr>`);
+ $("#runsT").innerHTML=`<tr><th>début</th><th>déclencheur</th><th>statut</th><th>sources</th><th>vus</th><th>nouveaux</th><th>préfiltrés</th><th>triés IA</th><th>retenus</th><th>publiés</th><th>erreur</th></tr>`+(d.runs.map(r=>{const s=JSON.parse(r.stats||"{}");return `<tr><td>${dt(r.started_at)}</td><td>${esc(r.trigger)}</td><td>${stTag(r.status)}</td><td class="n">${num(s.sources)}${s.sources_failed?` <span class="tag err">${s.sources_failed} ko</span>`:""}</td><td class="n">${num(s.seen)}</td><td class="n">${num(s.new)}</td><td class="n">${num((s.new||0)-(s.stale||0)-(s.prefilter_out||0)-(s.near_duplicate||0))}</td><td class="n">${num(s.triaged)}</td><td class="n">${num(s.kept)}</td><td class="n"><b>${num(s.published)}</b></td><td class="muted">${esc(r.error||s.skipped||"")}</td></tr>`}).join("")||`<tr><td colspan="11" class="muted">Aucune exécution pour l'instant.</td></tr>`);
+ $("#srcT").innerHTML=`<tr><th>active</th><th>source</th><th>région</th><th>poids</th><th>dernier passage</th><th>statut</th><th>articles</th><th>erreurs</th><th>vérifiée</th><th></th></tr>`+d.sources.map(s=>`<tr><td><button class="sw" role="switch" aria-checked="${!!s.active}" data-act="${s.id}" aria-label="Activer ${esc(s.name)}"></button></td><td><b>${esc(s.name)}</b><br><a class="muted" href="${esc(s.feed_url)}" target="_blank" rel="noopener" style="font-size:12px">${esc(s.feed_url)}</a>${s.notes?`<br><span class="muted" style="font-size:12px">${esc(s.notes)}</span>`:""}</td><td>${esc(s.region)}</td><td class="n">${s.weight}</td><td>${dt(s.last_fetch_at)}</td><td>${s.last_status?stTag(s.last_status==="not_modified"?"ok":s.last_status):""}</td><td class="n">${s.last_item_count??""}</td><td class="n">${s.consecutive_errors||""}</td><td>${esc(s.verified_at||"")}</td><td style="white-space:nowrap"><button class="gh" data-test="${s.id}">tester</button> <button class="gh" data-ver="${s.id}">vérifiée</button></td></tr>`).join("");
+}
+async function loadItems(q=""){try{const rows=await api("/api/admin/items?q="+encodeURIComponent(q));$("#itT").innerHTML=`<tr><th>publiée</th><th>fiche</th><th>source</th><th>score</th><th>lien</th><th>visible</th></tr>`+rows.map(r=>`<tr><td>${dt(r.created_at)}</td><td><b>${esc(r.brand)}</b> · ${esc(r.title_fr)}</td><td><a href="${esc(r.source_url)}" target="_blank" rel="noopener">${esc(r.source_name)}</a></td><td class="n">${Number(r.score).toFixed(2)}</td><td>${r.link_ok?'<span class="tag ok">ok</span>':'<span class="tag err">cassé</span>'}</td><td><button class="sw" role="switch" aria-checked="${!r.hidden}" data-hide="${esc(r.id)}" aria-label="Visibilité"></button></td></tr>`).join("")}catch(e){toast(e.message)}}
+let qT;$("#iq").addEventListener("input",e=>{clearTimeout(qT);qT=setTimeout(()=>loadItems(e.target.value),250)});
+$("#run").addEventListener("click",async e=>{e.target.disabled=true;try{const r=await api("/api/admin/run",{method:"POST"});toast(r.message)}catch(err){toast(err.message)}setTimeout(()=>{e.target.disabled=false;load()},4000)});
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-act],[data-test],[data-ver],[data-hide]");if(!t)return;
+ try{
+  if(t.dataset.act){const on=t.getAttribute("aria-checked")!=="true";await api(`/api/admin/sources/${t.dataset.act}`,{method:"PATCH",body:JSON.stringify({active:on})});t.setAttribute("aria-checked",on);toast(on?"source activée":"source désactivée")}
+  if(t.dataset.test){t.textContent="test…";const r=await api(`/api/admin/sources/${t.dataset.test}/test`,{method:"POST"});t.textContent="tester";toast(`${r.status} · ${r.count} articles${r.latest?.[0]?` · dernier : ${r.latest[0].title.slice(0,60)}`:""}`);load()}
+  if(t.dataset.ver){await api(`/api/admin/sources/${t.dataset.ver}`,{method:"PATCH",body:JSON.stringify({verified:true})});toast("marquée vérifiée");load()}
+  if(t.dataset.hide){const vis=t.getAttribute("aria-checked")!=="true";await api(`/api/admin/items/${encodeURIComponent(t.dataset.hide)}`,{method:"PATCH",body:JSON.stringify({hidden:!vis})});t.setAttribute("aria-checked",vis);toast(vis?"fiche visible":"fiche masquée")}
+ }catch(err){toast(err.message)}});
+$("#addF").addEventListener("submit",async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));try{await api("/api/admin/sources",{method:"POST",body:JSON.stringify(f)});toast("source ajoutée, à tester puis activer");e.target.reset();load()}catch(err){toast(err.message)}});
+load();loadItems();
+}
+</script>
+</body>
+</html>
